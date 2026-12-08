@@ -197,3 +197,54 @@ Deletes the expense with the specified ID and returns the deleted record.
 - Amount must be a positive, finite number.
 - Category must be a non-empty string with a maximum length of 50 characters.
 - Expense IDs must be positive integers.
+
+## Docker Setup
+
+The application can also run using Docker and Docker Compose.
+
+### Prerequisites
+
+- Docker Desktop
+- Docker Compose
+
+### Configuration
+
+Create a `.env.docker` file in the project root:
+
+```env
+POSTGRES_DB=expense_tracker
+POSTGRES_USER=expense_user
+POSTGRES_PASSWORD=your_local_password
+```
+
+### Build and start containers
+
+```bash
+docker compose --env-file .env.docker up --build -d
+```
+
+### Verify running containers
+
+```bash
+docker compose --env-file .env.docker ps
+```
+
+### Access the API
+
+`http://localhost:3000`
+
+### View application logs
+
+```bash
+docker compose --env-file .env.docker logs api
+```
+
+### Stop containers
+
+```bash
+docker compose --env-file .env.docker down
+```
+
+Database records are preserved through a named Docker volume named `postgres_data`, even when containers are removed and recreated.
+
+**Note:** Do not commit `.env.docker` or other files containing actual credentials to GitHub.
