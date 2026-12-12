@@ -1,4 +1,3 @@
-
 import express from "express";
 import {
     getAllExpenses,
@@ -10,10 +9,8 @@ import {
 
 const router = express.Router();
 
-
-
 function validateExpense(req, res, next) {
-    const { title, amount, category } = req.body;
+    const { title, amount, category, date } = req.body;
 
     if (typeof title !== "string" || !title.trim() || title.trim().length > 100) {
         return res.status(400).json({
@@ -33,20 +30,24 @@ function validateExpense(req, res, next) {
         });
     }
 
+    if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return res.status(400).json({
+            message: "Date must be in YYYY-MM-DD format"
+        });
+    }
+
     req.body.title = title.trim();
     req.body.category = category.trim();
 
     next();
 }
 
-function validateId(req, res, next){
+function validateId(req, res, next) {
     const id = Number(req.params.id);
-    if(!Number.isInteger(id) || id<=0){
-        return res.status(400).json(
-            {
-                message: "Invalid expense ID."
-            }
-        );
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({
+            message: "Invalid expense ID."
+        });
     }
     req.params.id = id;
     next();
@@ -59,15 +60,14 @@ router.get("/", async (req, res) => {
         res.status(200).json(expenses);
     } catch (error) {
         console.error("Expense API error:", error);
-
-res.status(500).json({
-    message: "Internal server error"
-});
+        res.status(500).json({
+            message: "Internal server error"
+        });
     }
 });
 
 // GET one expense
-router.get("/:id",validateId, async (req, res) => {
+router.get("/:id", validateId, async (req, res) => {
     try {
         const expense = await getExpenseById(req.params.id);
 
@@ -80,42 +80,39 @@ router.get("/:id",validateId, async (req, res) => {
         res.status(200).json(expense);
     } catch (error) {
         console.error("Expense API error:", error);
-
-res.status(500).json({
-    message: "Internal server error"
-});
+        res.status(500).json({
+            message: "Internal server error"
+        });
     }
 });
-
-
 
 // POST: Create an expense
 router.post("/", validateExpense, async (req, res) => {
     try {
-        const { title, amount, category } = req.body;
+        const { title, amount, category, date } = req.body;
 
-        const expense = await createExpense(title, amount, category);
+        const expense = await createExpense(title, amount, category, date);
 
         res.status(201).json(expense);
     } catch (error) {
         console.error("Expense API error:", error);
-
-res.status(500).json({
-    message: "Internal server error"
-});
+        res.status(500).json({
+            message: "Internal server error"
+        });
     }
 });
 
 // PUT: Update an expense
-router.put("/:id",validateId, validateExpense, async (req, res) => {
+router.put("/:id", validateId, validateExpense, async (req, res) => {
     try {
-        const { title, amount, category } = req.body;
+        const { title, amount, category, date } = req.body;
 
         const expense = await updateExpense(
             req.params.id,
             title,
             amount,
-            category
+            category,
+            date
         );
 
         if (!expense) {
@@ -127,15 +124,14 @@ router.put("/:id",validateId, validateExpense, async (req, res) => {
         res.status(200).json(expense);
     } catch (error) {
         console.error("Expense API error:", error);
-
-res.status(500).json({
-    message: "Internal server error"
-});
+        res.status(500).json({
+            message: "Internal server error"
+        });
     }
 });
 
 // DELETE: Delete an expense
-router.delete("/:id",validateId, async (req, res) => {
+router.delete("/:id", validateId, async (req, res) => {
     try {
         const expense = await deleteExpense(req.params.id);
 
@@ -151,10 +147,10 @@ router.delete("/:id",validateId, async (req, res) => {
         });
     } catch (error) {
         console.error("Expense API error:", error);
-
-res.status(500).json({
-    message: "Internal server error"
-});
+        res.status(500).json({
+            message: "Internal server error"
+        });
     }
 });
+
 export default router;
