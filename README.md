@@ -248,3 +248,45 @@ docker compose --env-file .env.docker down
 Database records are preserved through a named Docker volume named `postgres_data`, even when containers are removed and recreated.
 
 **Note:** Do not commit `.env.docker` or other files containing actual credentials to GitHub.
+
+# Expense Tracker
+
+A full-stack expense tracker built with React, Express, and PostgreSQL.
+
+## Features
+- Add, edit, delete, and search expenses
+- Dashboard with total spent, expense count, and top category
+- Data stored in PostgreSQL
+
+## Tech Stack
+- **Frontend:** React, Vite, Tailwind CSS, React Router
+- **Backend:** Node.js, Express
+- **Database:** PostgreSQL (Docker optional)
+
+## Getting Started
+
+### 1. Database
+Create the table by running `src/database/init.sql` against your database.
+
+### 2. Backend
+    cd expense-tracker-backend   # or the backend folder
+    cp .env.example .env         # fill in your DB settings
+    npm install
+    npm run dev                  # http://localhost:3000
+
+### 3. Frontend
+    cd expense-tracker-frontend
+    npm install
+    npm run dev                  # http://localhost:5173
+
+## API Endpoints
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /api/expenses | List all expenses |
+| GET | /api/expenses/:id | Get one expense |
+| POST | /api/expenses | Create an expense |
+| PUT | /api/expenses/:id | Update an expense |
+| DELETE | /api/expenses/:id | Delete an expense |
+
+## Screenshots
+_Add 2 screenshots: the dashboard and the expenses page._
